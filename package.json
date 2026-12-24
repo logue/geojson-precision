@@ -38,7 +38,7 @@
   "homepage": "https://github.com/logue/geojson-precision",
   "repository": {
     "type": "git",
-    "url": "git@github.com:logue/geojson-precision.git"
+    "url": "git+https://github.com/logue/geojson-precision.git"
   },
   "bugs": {
     "url": "https://github.com/logue/geojson-precision/issues"
