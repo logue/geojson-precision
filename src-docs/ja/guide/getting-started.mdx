@@ -1,0 +1,75 @@
+---
+description: geojson-precision-ts のインストール、最初の点の丸め、CDN からの読み込み方法を説明します。
+---
+
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
+
+import { CdnLabel } from '../../components/CdnLabel.tsx';
+
+# はじめかた
+
+## インストール
+
+<PackageManagerTabs command="install geojson-precision-ts" />
+
+型定義は `@types/geojson` の GeoJSON 型を使っています。TypeScript で使う場合は、あわせてインストールしてください。
+
+<PackageManagerTabs command="install -D @types/geojson" />
+
+## 最小構成の例
+
+```ts
+import { parse } from 'geojson-precision-ts';
+
+import type { Point } from 'geojson';
+
+const point: Point = { type: 'Point', coordinates: [18.984375, 57.32652122521709] };
+
+const rounded = parse(point, 3);
+
+console.log(rounded.coordinates); // [18.984, 57.327]
+```
+
+`parse` は新しいオブジェクトを返します。`point` の座標は元のままです。
+
+## パッケージの export
+
+| Export                   | 内容                                           |
+| ------------------------ | ---------------------------------------------- |
+| `parse`                  | 座標を丸める関数。[parse](../api/parse) を参照 |
+| `default`                | `parse` と同じ                                 |
+| `omit`                   | 整数に丸める関数。[omit](../api/omit) を参照   |
+| `Meta`                   | パッケージのバージョンとビルド日時             |
+| `GeojsonPrecisionOption` | オプションの型                                 |
+| `GeoJsonValue`           | 引数に渡せる GeoJSON オブジェクトの型          |
+
+## CDN から使う
+
+ES モジュール版には依存パッケージがないため、バンドラーや import map なしで読み込めます。
+
+<Tabs groupId="cdn">
+<Tab label={<CdnLabel name="jsdelivr" />} value="jsdelivr">
+
+```html
+<script type="module">
+  import { parse } from 'https://cdn.jsdelivr.net/npm/geojson-precision-ts@1/dist/index.es.js';
+
+  console.log(parse({ type: 'Point', coordinates: [18.984375, 57.326521] }, 3));
+</script>
+```
+
+</Tab>
+<Tab label={<CdnLabel name="unpkg" />} value="unpkg">
+
+```html
+<script type="module">
+  import { parse } from 'https://unpkg.com/geojson-precision-ts@1/dist/index.es.js';
+
+  console.log(parse({ type: 'Point', coordinates: [18.984375, 57.326521] }, 3));
+</script>
+```
+
+</Tab>
+</Tabs>
+
+ES モジュールを使えないページ向けに `dist/index.umd.js` もあります。グローバル変数 `GeoJsonPrecision` が定義されます。

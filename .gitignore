@@ -1,20 +1,68 @@
-# Local
-.DS_Store
-Thumbs.db
-.env
-*.local
-*.log*
-.claude
-.husky
-.rslib
+# Dependencies
+.claude/
+.pnp
+.pnp.js
+node_modules/
 
-# IDE
-.vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json
-.idea
+# Build / Cache
+.cache
+.data
+.mf
+.nitro
+.nuxt
+.output
 
-# Dist
-node_modules
+# Test Report
+coverage/
+reports/
+test-results/
+
+# Production / Build output
 dist/
 docs/
+demo/
+storybook-static/
+
+# Logs
+logs
+*.log
+
+# Runtime data
+.rslib
+.rstack/*
+!.rstack/hooks/
+.rstack/hooks/_/
+.rspack-profile-*
+*.pid
+*.pid.lock
+*.seed
+pids
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Lockfiles
+*.lock
+# pnpm-lock.yaml # as you need to commit this file for reproducible builds
+# pnpm-workspace.yaml # as you need to commit this file for reproducible builds
+
+# IDE
+.idea
+*.iml
+*.sublime-project
+*.sublime-workspace
+*.swo
+*.swp
+.vscode/*
+!.vscode/extensions.json
+!.vscode/mcp.json
+!.vscode/settings.json
+
+# Local
+/local
+.DS_Store
+*.local
+*.log*
+Thumbs.db

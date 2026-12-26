@@ -1,0 +1,29 @@
+---
+title: API の概要
+description: geojson-precision-ts の API(parse、omit、コマンド、パッケージのメタ情報)の概要です。
+---
+
+# API の概要
+
+| ページ                  | 内容                                     |
+| ----------------------- | ---------------------------------------- |
+| [parse](./parse)        | 指定した小数桁数に座標を丸めます。       |
+| [omit](./omit)          | 座標を整数に丸めます。                   |
+| [コマンドライン](./cli) | ターミナルからファイルの座標を丸めます。 |
+
+## 渡せる値
+
+引数 `geojson` には、[`@types/geojson`](https://www.npmjs.com/package/@types/geojson) の次の型を渡せます。
+
+- `Geometry`(`GeometryCollection` を含む)
+- `Feature`(`geometry: null` のものを含む)
+- `FeatureCollection`
+
+戻り値の型は引数の型と同じです。
+
+## `Meta`
+
+| プロパティ | 型       | 説明                      |
+| ---------- | -------- | ------------------------- |
+| `version`  | `string` | パッケージのバージョン    |
+| `date`     | `string` | ビルド日時(ISO 8601 形式) |

@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.rslib.json",
+  "include": ["env.d.ts", "src/**/*", "src-demo/**/*"],
+  "exclude": ["**/node_modules", "**/.*/", "src/**/__tests__/*"],
+  "compilerOptions": {
+    "lib": ["DOM", "ES2023"],
+    "outDir": "demo",
+    // Lets the demo import the library by its package name, as a consumer would.
+    "paths": {
+      "@/*": ["./src/*"],
+      "geojson-precision-ts": ["./src/index.ts"]
+    },
+    "rootDir": "./",
+    "tsBuildInfoFile": "./.rstack/tsconfig.rsbuild.tsbuildinfo"
+  }
+}

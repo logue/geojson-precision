@@ -1,0 +1,75 @@
+---
+description: Install geojson-precision-ts, round your first point, and load the library from a CDN.
+---
+
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
+
+import { CdnLabel } from '../../components/CdnLabel.tsx';
+
+# Getting Started
+
+## Installation
+
+<PackageManagerTabs command="install geojson-precision-ts" />
+
+The type definitions use the GeoJSON types from `@types/geojson`. Install it as well if you use TypeScript:
+
+<PackageManagerTabs command="install -D @types/geojson" />
+
+## Minimal example
+
+```ts
+import { parse } from 'geojson-precision-ts';
+
+import type { Point } from 'geojson';
+
+const point: Point = { type: 'Point', coordinates: [18.984375, 57.32652122521709] };
+
+const rounded = parse(point, 3);
+
+console.log(rounded.coordinates); // [18.984, 57.327]
+```
+
+`parse` returns a new object. `point` keeps its original coordinates.
+
+## Package exports
+
+| Export                   | Description                                        |
+| ------------------------ | -------------------------------------------------- |
+| `parse`                  | Rounds coordinates. See [parse](../api/parse).     |
+| `default`                | Same as `parse`.                                   |
+| `omit`                   | Rounds to integers. See [omit](../api/omit).       |
+| `Meta`                   | Package version and build date.                    |
+| `GeojsonPrecisionOption` | Type of the options.                               |
+| `GeoJsonValue`           | Type of the GeoJSON objects that can be passed in. |
+
+## Using from a CDN
+
+The ES module has no dependencies, so it can be loaded without a bundler or an import map:
+
+<Tabs groupId="cdn">
+<Tab label={<CdnLabel name="jsdelivr" />} value="jsdelivr">
+
+```html
+<script type="module">
+  import { parse } from 'https://cdn.jsdelivr.net/npm/geojson-precision-ts@1/dist/index.es.js';
+
+  console.log(parse({ type: 'Point', coordinates: [18.984375, 57.326521] }, 3));
+</script>
+```
+
+</Tab>
+<Tab label={<CdnLabel name="unpkg" />} value="unpkg">
+
+```html
+<script type="module">
+  import { parse } from 'https://unpkg.com/geojson-precision-ts@1/dist/index.es.js';
+
+  console.log(parse({ type: 'Point', coordinates: [18.984375, 57.326521] }, 3));
+</script>
+```
+
+</Tab>
+</Tabs>
+
+`dist/index.umd.js` is also available for pages that cannot use ES modules. It defines the global variable `GeoJsonPrecision`.

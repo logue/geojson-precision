@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Remove meaningless precision from GeoJSON in your browser." />
+    <title>geojson-precision-ts Demo</title>
+  </head>
+
+  <body>
+    <noscript>This demo requires JavaScript.</noscript>
+
+    <cds-header aria-label="geojson-precision-ts Demo">
+      <cds-header-name prefix="">geojson-precision-ts Demo</cds-header-name>
+      <div class="header-actions">
+        <cds-toggle
+          id="theme-toggle"
+          hidelabel
+          label-a="Dark"
+          label-b="Light"
+          label-text="Dark mode"
+          size="sm"
+        ></cds-toggle>
+        <cds-link href="https://github.com/logue/geojson-precision" target="_blank"
+          >GitHub</cds-link
+        >
+      </div>
+    </cds-header>
+
+    <main class="app-main">
+      <div class="demo-tabs">
+        <cds-tabs id="demo-tabs" value="precision">
+          <cds-tab id="tab-precision" value="precision" aria-controls="panel-precision">
+            Precision
+          </cds-tab>
+          <cds-tab id="tab-integer" value="integer" aria-controls="panel-integer">Integers</cds-tab>
+        </cds-tabs>
+      </div>
+
+      <section
+        id="panel-precision"
+        class="demo-panel"
+        role="tabpanel"
+        aria-labelledby="tab-precision"
+      >
+        <h2>Precision</h2>
+        <p>
+          <code>parse</code> rounds every position. Edit the values or the GeoJSON, or open a file.
+          The data is processed in your browser and is not uploaded.
+        </p>
+        <div class="demo-columns">
+          <div class="demo-fields">
+            <cds-number-input
+              id="precision-xy"
+              label="Precision (X and Y)"
+              min="0"
+              max="15"
+              step="1"
+              value="3"
+            ></cds-number-input>
+            <cds-number-input
+              id="precision-extra"
+              label="Extra precision (Z)"
+              helper-text="Must not be greater than the precision."
+              min="0"
+              max="15"
+              step="1"
+              value="1"
+            ></cds-number-input>
+            <cds-toggle
+              id="precision-duplicates"
+              label-a="On"
+              label-b="Off"
+              label-text="Remove consecutive duplicates"
+              size="sm"
+              toggled
+            ></cds-toggle>
+            <cds-toggle
+              id="precision-ignore-point"
+              label-a="On"
+              label-b="Off"
+              label-text="Ignore points"
+              size="sm"
+            ></cds-toggle>
+            <cds-toggle
+              id="precision-ignore-line"
+              label-a="On"
+              label-b="Off"
+              label-text="Ignore lines"
+              size="sm"
+            ></cds-toggle>
+            <cds-toggle
+              id="precision-ignore-polygon"
+              label-a="On"
+              label-b="Off"
+              label-text="Ignore polygons"
+              size="sm"
+            ></cds-toggle>
+          </div>
+          <figure class="preview">
+            <svg
+              id="precision-preview"
+              role="img"
+              aria-label="Data before and after rounding"
+            ></svg>
+            <figcaption>
+              <span class="legend-before">Before</span>
+              <span class="legend-after">After</span>
+            </figcaption>
+          </figure>
+        </div>
+        <cds-inline-notification
+          id="precision-error"
+          kind="error"
+          title="Could not round the coordinates"
+          hide-close-button
+          low-contrast
+        ></cds-inline-notification>
+        <div class="demo-columns demo-columns--even">
+          <div>
+            <h3>Input</h3>
+            <cds-textarea
+              id="precision-input"
+              label="Input GeoJSON"
+              hide-label
+              rows="18"
+            ></cds-textarea>
+            <div class="demo-actions">
+              <cds-button id="precision-open" kind="tertiary" size="sm">Open file</cds-button>
+              <cds-button id="precision-reset" kind="ghost" size="sm">Reset to sample</cds-button>
+              <input
+                id="precision-file"
+                type="file"
+                accept=".json,.geojson,application/geo+json,application/json"
+                aria-label="GeoJSON file"
+                hidden
+              />
+            </div>
+          </div>
+          <div>
+            <h3>Result</h3>
+            <cds-textarea
+              id="precision-output"
+              label="Rounded GeoJSON"
+              hide-label
+              rows="18"
+              readonly
+            ></cds-textarea>
+            <div class="demo-actions">
+              <cds-button id="precision-download" kind="tertiary" size="sm">Download</cds-button>
+              <cds-button id="precision-copy" kind="ghost" size="sm">Copy</cds-button>
+              <span id="precision-status" role="status"></span>
+            </div>
+          </div>
+        </div>
+        <p id="precision-size"></p>
+        <h3>Source</h3>
+        <cds-code-snippet id="precision-source" type="multi"></cds-code-snippet>
+      </section>
+
+      <section
+        id="panel-integer"
+        class="demo-panel"
+        role="tabpanel"
+        aria-labelledby="tab-integer"
+        hidden
+      >
+        <h2>Integers</h2>
+        <p>
+          <code>omit</code> rounds every value to an integer. It suits data whose unit is already
+          small, such as pixel coordinates on an image.
+        </p>
+        <figure class="preview">
+          <svg id="integer-preview" role="img" aria-label="Data before and after rounding"></svg>
+          <figcaption>
+            <span class="legend-before">Before</span>
+            <span class="legend-after">After</span>
+          </figcaption>
+        </figure>
+        <div class="demo-columns demo-columns--even">
+          <div>
+            <h3>Before</h3>
+            <cds-textarea
+              id="integer-input"
+              label="GeoJSON before rounding"
+              hide-label
+              rows="14"
+              readonly
+            ></cds-textarea>
+          </div>
+          <div>
+            <h3>After</h3>
+            <cds-textarea
+              id="integer-output"
+              label="GeoJSON after rounding"
+              hide-label
+              rows="14"
+              readonly
+            ></cds-textarea>
+          </div>
+        </div>
+        <h3>Source</h3>
+        <cds-code-snippet id="integer-source" type="multi"></cds-code-snippet>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>
+        &copy; 2022-2026 by <a href="https://logue.dev/">Logue</a>. Licensed under the
+        <a href="https://opensource.org/license/mit">MIT License</a>.
+      </p>
+    </footer>
+  </body>
+</html>

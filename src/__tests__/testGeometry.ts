@@ -7,7 +7,7 @@ import type {
   MultiPoint,
   MultiPolygon,
   Point,
-  Polygon,
+  Polygon
 } from 'geojson';
 
 export const featurePoint: Feature<Point> = {
@@ -15,18 +15,18 @@ export const featurePoint: Feature<Point> = {
   properties: {},
   geometry: {
     type: 'Point',
-    coordinates: [18.984375, 57.32652122521709],
-  },
+    coordinates: [18.984375, 57.32652122521709]
+  }
 };
 
 export const point: Point = {
   type: 'Point',
-  coordinates: [18.984375, 57.32652122521709],
+  coordinates: [18.984375, 57.32652122521709]
 };
 
 export const point3D: Point = {
   type: 'Point',
-  coordinates: [18.984375, 57.32652122521709, 123.456789],
+  coordinates: [18.984375, 57.32652122521709, 123.456789]
 };
 
 export const featureLineString: Feature<LineString> = {
@@ -40,9 +40,9 @@ export const featureLineString: Feature<LineString> = {
       [-7.03125, 46.558860303117164],
       [-11.6015625, 54.367758524068385],
       [6.328125, 53.5403073915002],
-      [35.15625, 51.17934297928927],
-    ],
-  },
+      [35.15625, 51.17934297928927]
+    ]
+  }
 };
 
 export const lineString: LineString = {
@@ -53,8 +53,8 @@ export const lineString: LineString = {
     [-7.03125, 46.558860303117164],
     [-11.6015625, 54.367758524068385],
     [6.328125, 53.5403073915002],
-    [35.15625, 51.17934297928927],
-  ],
+    [35.15625, 51.17934297928927]
+  ]
 };
 
 export const polygon: Polygon = {
@@ -65,9 +65,9 @@ export const polygon: Polygon = {
       [2.4609375, 35.17380831799959],
       [2.4609375, 44.59046718130883],
       [-10.546875, 44.59046718130883],
-      [-10.546875, 35.17380831799959],
-    ],
-  ],
+      [-10.546875, 35.17380831799959]
+    ]
+  ]
 };
 
 export const holyPolygon: Polygon = {
@@ -78,16 +78,16 @@ export const holyPolygon: Polygon = {
       [101, 0],
       [101, 1],
       [100, 1],
-      [100, 0],
+      [100, 0]
     ],
     [
       [100.2, 0.2],
       [100.2, 0.8],
       [100.8, 0.8],
       [100.8, 0.2],
-      [100.2, 0.2],
-    ],
-  ],
+      [100.2, 0.2]
+    ]
+  ]
 };
 
 export const multiPoint: MultiPoint = {
@@ -95,8 +95,8 @@ export const multiPoint: MultiPoint = {
   coordinates: [
     [-89.6484375, 43.32517767999296],
     [-49.5703125, -11.178401873711772],
-    [45.703125, 56.559482483762245],
-  ],
+    [45.703125, 56.559482483762245]
+  ]
 };
 
 export const multiPoly: MultiPolygon = {
@@ -108,8 +108,8 @@ export const multiPoly: MultiPolygon = {
         [103, 2],
         [103, 3],
         [102, 3],
-        [102, 2],
-      ],
+        [102, 2]
+      ]
     ],
     [
       [
@@ -117,31 +117,31 @@ export const multiPoly: MultiPolygon = {
         [101, 0],
         [101, 1],
         [100, 1],
-        [100, 0],
+        [100, 0]
       ],
       [
         [100.2, 0.2],
         [100.2, 0.8],
         [100.8, 0.8],
         [100.8, 0.2],
-        [100.2, 0.2],
-      ],
-    ],
-  ],
+        [100.2, 0.2]
+      ]
+    ]
+  ]
 };
 
 export const multiLineString: MultiLineString = {
   type: 'MultiLineString',
   coordinates: [
     [
-      [100.0, 0.0],
-      [101.0, 1.0],
+      [100, 0],
+      [101, 1]
     ],
     [
-      [102.0, 2.0],
-      [103.0, 3.0],
-    ],
-  ],
+      [102, 2],
+      [103, 3]
+    ]
+  ]
 };
 
 export const featureCollection: FeatureCollection = {
@@ -160,10 +160,10 @@ export const featureCollection: FeatureCollection = {
             [-45, 24.206889622398023],
             [-39.7265625, 41.244772343082076],
             [-46.7578125, 47.98992166741417],
-            [-69.60937499999999, 51.17934297928927],
-          ],
-        ],
-      },
+            [-69.60937499999999, 51.17934297928927]
+          ]
+        ]
+      }
     },
     {
       type: 'Feature',
@@ -176,18 +176,18 @@ export const featureCollection: FeatureCollection = {
             [-7.03125, 10.833305983642491],
             [-7.03125, 34.30714385628804],
             [-31.289062500000004, 34.30714385628804],
-            [-31.289062500000004, 10.833305983642491],
-          ],
-        ],
-      },
+            [-31.289062500000004, 10.833305983642491]
+          ]
+        ]
+      }
     },
     {
       type: 'Feature',
       properties: {},
       geometry: {
         type: 'Point',
-        coordinates: [18.984375, 57.32652122521709],
-      },
+        coordinates: [18.984375, 57.32652122521709]
+      }
     },
     {
       type: 'Feature',
@@ -200,11 +200,11 @@ export const featureCollection: FeatureCollection = {
           [-7.03125, 46.558860303117164],
           [-11.6015625, 54.367758524068385],
           [6.328125, 53.5403073915002],
-          [35.15625, 51.17934297928927],
-        ],
-      },
-    },
-  ],
+          [35.15625, 51.17934297928927]
+        ]
+      }
+    }
+  ]
 };
 
 export const geometryCollection: GeometryCollection = {
@@ -218,26 +218,15 @@ export const geometryCollection: GeometryCollection = {
         [-63.6328125, 53.74871079689897],
         [-27.421875, 13.239945499286312],
         [37.96875, 35.17380831799959],
-        [51.67968749999999, -27.059125784374054],
-      ],
-    },
-  ],
+        [51.67968749999999, -27.059125784374054]
+      ]
+    }
+  ]
 };
 
-export const baddyNoGeom: FeatureCollection = {
-  type: 'FeatureCollection',
-  features: [
-    {
-      type: 'Feature',
-      geometry: {
-        type: 'Point',
-        coordinates: [0, 0],
-      },
-      properties: {},
-    },
-  ],
+export const featureWithoutGeometry: Feature<null> = {
+  type: 'Feature',
+  properties: {},
+  // eslint-disable-next-line unicorn/no-null -- GeoJSON uses `null` for unlocated features.
+  geometry: null
 };
-export const baddyNull = null;
-export const baddyUndefined = undefined;
-export const empty = [];
-export const baddyObject = { aKey: 'aValue' };

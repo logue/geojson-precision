@@ -1,149 +1,155 @@
-import type {
-  Feature,
-  FeatureCollection,
-  GeoJSON,
-  Geometry,
-  GeometryCollection,
-  Position,
-} from 'geojson';
+import type { GeoJsonValue } from '@/types/GeoJsonValue';
+import type { Feature, Geometry, Position } from 'geojson';
+
 import { GeojsonPrecisionOption } from '@/types/GeojsonPrecisionOption';
 
 export { Meta } from './types/Meta';
 
-/**
- * Geojson Precision
- *
- * @param t - Target GeoJSON Source
- * @param precision - Decimal places to omit from position.
- * @param extraPrecision - Decimal places to leave from position.
- * @param options - Options. @see GeojsonPrecisionOption
- */
-function parse(
-  t: GeoJSON,
-  precision = 6,
-  extraPrecision = 2,
-  options: Partial<GeojsonPrecisionOption> = GeojsonPrecisionOption,
-): GeoJSON {
-  const config = { ...GeojsonPrecisionOption, ...options };
+/** Rounding functions and options shared by every geometry in one call. */
+type Rounder = {
+  position: (position: Position) => Position;
+  positions: (positions: Position[]) => Position[];
+  options: GeojsonPrecisionOption;
+};
 
-  if (precision < 0 || extraPrecision < 0) {
+function validatePrecision(precision: number, extraPrecision: number): void {
+  // `NaN` fails every comparison, so test for the valid range.
+  if (!(precision >= 0 && extraPrecision >= 0)) {
     throw new RangeError(
-      'geojson-precision: precision and extraPrecision must be positive values.',
+      'geojson-precision: precision and extraPrecision must be positive values.'
     );
   }
   if (extraPrecision > precision) {
     throw new RangeError(
-      'geojson-precision: extraPrecision must be lower than or equal to precision.',
+      'geojson-precision: extraPrecision must be lower than or equal to precision.'
     );
   }
+}
 
-  const roundValue = (value: number, index: number): number =>
-    +value.toFixed(index < 2 ? precision : extraPrecision);
+const isSamePosition = (a: Position, b: Position | undefined): boolean =>
+  a.length === b?.length && a.every((value, index) => value === b[index]);
 
-  const isDuplicate = (a: Position, b: Position): boolean =>
-    a.length === b.length && a.every((v, i) => v === b[i]);
+function createRounder(
+  precision: number,
+  extraPrecision: number,
+  options: GeojsonPrecisionOption
+): Rounder {
+  const position = (source: Position): Position =>
+    source.map((value, index) => Number(value.toFixed(index < 2 ? precision : extraPrecision)));
 
-  /** Process Point */
-  const point = (p: Position): Position => p.map(roundValue);
-
-  /** Process LineString Position */
-  const multi = (coords: Position[]): Position[] => {
-    const transformed = coords.map(point);
-    return config.removeDuplicates
-      ? transformed.filter(
-          (curr, i, arr) => i === 0 || !isDuplicate(curr, arr[i - 1]),
-        )
-      : transformed;
+  const positions = (source: Position[]): Position[] => {
+    const rounded = source.map(item => position(item));
+    return options.removeDuplicates
+      ? rounded.filter((item, index) => !isSamePosition(item, rounded[index - 1]))
+      : rounded;
   };
 
-  /** Process Polygon Position */
-  const poly = (rings: Position[][]): Position[][] => rings.map(multi);
+  return { position, positions, options };
+}
 
-  /** Process Mutil Polygon Position */
-  const multiPoly = (polys: Position[][][]): Position[][][] => polys.map(poly);
+function roundGeometry(geometry: Geometry, rounder: Rounder): Geometry {
+  const { position, positions, options } = rounder;
 
-  // RFC 7946 allows a Feature's geometry to be null, but @types/geojson
-  // types it as non-nullable, so the null case is cast through.
-  const transformFeature = (f: Feature): Feature => ({
-    ...f,
-    geometry: (f.geometry === null ? null : geometry(f.geometry)) as Geometry,
-  });
-
-  /** Process FeatureCollection */
-  const transformFeatureCollection = (
-    fc: FeatureCollection,
-  ): FeatureCollection => ({
-    ...fc,
-    features: fc.features.map(transformFeature),
-  });
-
-  /** Process GeometryCollection */
-  const transformGeometryCollection = (
-    gc: GeometryCollection,
-  ): GeometryCollection => ({
-    ...gc,
-    geometries: gc.geometries.map(geometry),
-  });
-
-  /** Process Geometry */
-  const geometry = (geom: Geometry): Geometry => {
-    switch (geom.type) {
-      case 'Point':
-        if (!config.ignorePoint) geom.coordinates = point(geom.coordinates);
-        break;
-      case 'MultiPoint':
-        if (!config.ignorePoint) geom.coordinates = multi(geom.coordinates);
-        break;
-      case 'LineString':
-        if (!config.ignoreLineString)
-          geom.coordinates = multi(geom.coordinates);
-        break;
-      case 'MultiLineString':
-        if (!config.ignoreLineString) geom.coordinates = poly(geom.coordinates);
-        break;
-      case 'Polygon':
-        if (!config.ignorePolygon) geom.coordinates = poly(geom.coordinates);
-        break;
-      case 'MultiPolygon':
-        if (!config.ignorePolygon)
-          geom.coordinates = multiPoly(geom.coordinates);
-        break;
-      case 'GeometryCollection':
-        geom.geometries = geom.geometries.map(geometry);
-        break;
-      default:
-        throw new TypeError(`geojson-precision: Unknown geometry type.`);
-    }
-    return geom;
-  };
-
-  switch (t.type) {
-    case 'Feature':
-      return transformFeature(t);
-    case 'FeatureCollection':
-      return transformFeatureCollection(t);
-    case 'GeometryCollection':
-      return transformGeometryCollection(t);
+  switch (geometry.type) {
     case 'Point':
+      return options.ignorePoint
+        ? geometry
+        : { ...geometry, coordinates: position(geometry.coordinates) };
     case 'MultiPoint':
+      return options.ignorePoint
+        ? geometry
+        : { ...geometry, coordinates: positions(geometry.coordinates) };
     case 'LineString':
+      return options.ignoreLineString
+        ? geometry
+        : { ...geometry, coordinates: positions(geometry.coordinates) };
     case 'MultiLineString':
+      return options.ignoreLineString
+        ? geometry
+        : { ...geometry, coordinates: geometry.coordinates.map(line => positions(line)) };
     case 'Polygon':
+      return options.ignorePolygon
+        ? geometry
+        : { ...geometry, coordinates: geometry.coordinates.map(ring => positions(ring)) };
     case 'MultiPolygon':
-      return geometry(t);
+      return options.ignorePolygon
+        ? geometry
+        : {
+            ...geometry,
+            coordinates: geometry.coordinates.map(polygon => polygon.map(ring => positions(ring)))
+          };
+    case 'GeometryCollection':
+      return {
+        ...geometry,
+        geometries: geometry.geometries.map(item => roundGeometry(item, rounder))
+      };
     default:
-      throw new TypeError(`geojson-precision: Unknown GeoJSON type.`);
+      throw new TypeError(
+        `geojson-precision: Unknown GeoJSON type "${String((geometry as { type: unknown }).type)}".`
+      );
+  }
+}
+
+const roundFeature = (
+  feature: Feature<Geometry | null>,
+  rounder: Rounder
+): Feature<Geometry | null> => ({
+  ...feature,
+  // RFC 7946 allows `geometry: null` for features without a location.
+  geometry: feature.geometry === null ? feature.geometry : roundGeometry(feature.geometry, rounder)
+});
+
+function roundGeoJson(geojson: GeoJsonValue, rounder: Rounder): GeoJsonValue {
+  switch (geojson.type) {
+    case 'Feature':
+      return roundFeature(geojson, rounder);
+    case 'FeatureCollection':
+      return {
+        ...geojson,
+        features: geojson.features.map(feature => roundFeature(feature, rounder))
+      };
+    default:
+      return roundGeometry(geojson, rounder);
   }
 }
 
 /**
- * Omit Precision
+ * Round the coordinates of GeoJSON. The input is not modified.
  *
- * @param t - Geojson
+ * @param geojson - Target GeoJSON
+ * @param precision - Decimal places to keep for X and Y
+ * @param extraPrecision - Decimal places to keep for Z and later values.
+ *   Must not be greater than `precision`.
+ * @param options - Options. See {@link GeojsonPrecisionOption}
+ * @returns A new GeoJSON object with the same type as the input
  */
-function omit(t: GeoJSON): GeoJSON {
-  return parse(t, 0, 0, { ...GeojsonPrecisionOption, removeDuplicates: true });
+function parse<T extends GeoJsonValue>(
+  geojson: T,
+  precision = 6,
+  extraPrecision = 2,
+  options: Partial<GeojsonPrecisionOption> = {}
+): T {
+  validatePrecision(precision, extraPrecision);
+
+  const rounder = createRounder(precision, extraPrecision, {
+    ...GeojsonPrecisionOption,
+    ...options
+  });
+  return roundGeoJson(geojson, rounder) as T;
+}
+
+/**
+ * Round the coordinates of GeoJSON to integers. The input is not modified.
+ *
+ * @param geojson - Target GeoJSON
+ * @returns A new GeoJSON object with the same type as the input
+ */
+function omit<T extends GeoJsonValue>(geojson: T): T {
+  return parse(geojson, 0, 0);
 }
 
 export default parse;
 export { omit, parse };
+
+export { type GeoJsonValue } from '@/types/GeoJsonValue';
+export { type GeojsonPrecisionOption } from '@/types/GeojsonPrecisionOption';

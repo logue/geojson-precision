@@ -1,0 +1,29 @@
+---
+title: API Overview
+description: Overview of the geojson-precision-ts API — parse, omit, the command, and the package metadata.
+---
+
+# API Overview
+
+| Page                  | Content                                           |
+| --------------------- | ------------------------------------------------- |
+| [parse](./parse)      | Rounds coordinates to the given decimal places.   |
+| [omit](./omit)        | Rounds coordinates to integers.                   |
+| [Command line](./cli) | Rounds the coordinates of a file from a terminal. |
+
+## Accepted values
+
+The `geojson` argument accepts these types from [`@types/geojson`](https://www.npmjs.com/package/@types/geojson):
+
+- `Geometry`, which includes `GeometryCollection`
+- `Feature`, including a feature with `geometry: null`
+- `FeatureCollection`
+
+The return type is the type of the argument.
+
+## `Meta`
+
+| Property  | Type     | Description                    |
+| --------- | -------- | ------------------------------ |
+| `version` | `string` | Package version.               |
+| `date`    | `string` | Build date in ISO 8601 format. |

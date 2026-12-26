@@ -1,342 +1,207 @@
-import { assert, describe, expect, it } from '@rstest/core';
-import type { GeoJSON, Geometry, Point } from 'geojson';
-import { GeoJSONFeatureCollectionSchema } from 'zod-geojson';
-import { omit, parse } from '../index';
-import * as tg from './test_geometry';
+import { describe, expect, it } from 'rstack/test';
 
-function assertValidGeoJSON(feature: GeoJSON): void {
-  const isValid = GeoJSONFeatureCollectionSchema.safeParse(feature);
-  if (!isValid) {
-    throw new Error('Invalied Geojson');
+import { GeoJSONSchema } from 'zod-geojson';
+
+import parseDefault, { Meta, omit, parse } from '../index';
+
+import * as samples from './testGeometry';
+
+import type { GeoJsonValue } from '../index';
+import type { LineString, Point } from 'geojson';
+
+/** Freezes nested objects, so that any write to the input throws. */
+const deepFreeze = <T>(value: T): T => {
+  if (typeof value === 'object' && value !== null) {
+    for (const child of Object.values(value)) deepFreeze(child);
+    Object.freeze(value);
   }
-}
+  return value;
+};
 
-// GeoJSONの整合性検証
-function validateGeoJSON(feature: GeoJSON, precision: number): void {
-  const parsed = parse(feature, precision);
-  assertValidGeoJSON(parsed as GeoJSON);
-}
+/** Every number stored in a `coordinates` member. */
+const collectNumbers = (value: unknown): number[] => {
+  if (typeof value === 'number') return [value];
+  return typeof value === 'object' && value !== null
+    ? Object.values(value).flatMap(child => collectNumbers(child))
+    : [];
+};
 
-// ---------- Geometry 単体のテスト ----------
+const validSamples: [string, GeoJsonValue][] = [
+  ['Point', samples.point],
+  ['3D Point', samples.point3D],
+  ['MultiPoint', samples.multiPoint],
+  ['LineString', samples.lineString],
+  ['MultiLineString', samples.multiLineString],
+  ['Polygon', samples.polygon],
+  ['Polygon with a hole', samples.holyPolygon],
+  ['MultiPolygon', samples.multiPoly],
+  ['GeometryCollection', samples.geometryCollection],
+  ['Feature<Point>', samples.featurePoint],
+  ['Feature<LineString>', samples.featureLineString],
+  ['FeatureCollection', samples.featureCollection]
+];
 
-describe.each([
-  ['point', tg.point],
-  ['3D point', tg.point3D],
-  ['featurePoint', tg.featurePoint],
-  ['featureLineString', tg.featureLineString],
-  ['lineString', tg.lineString],
-  ['multiPoint', tg.multiPoint],
-  ['polygon', tg.polygon],
-  ['holyPolygon', tg.holyPolygon],
-  ['multiPoly', tg.multiPoly],
-  ['multiLineString', tg.multiLineString],
-  ['featureCollection', tg.featureCollection],
-  ['geometryCollection', tg.geometryCollection],
-])('%s', (_, geojson) => {
-  it('should return valid GeoJSON with the specified precision', () => {
-    validateGeoJSON(geojson, 3);
-  });
-});
+describe('parse', () => {
+  describe.each(validSamples)('%s', (_name, geojson) => {
+    it('returns valid GeoJSON rounded to the precision', () => {
+      const parsed = parse(geojson, 3);
 
-// ---------- 特別なケースの検証 ----------
+      expect(GeoJSONSchema.safeParse(parsed).success).toBe(true);
+      expect(parsed.type).toBe(geojson.type);
+      for (const value of collectNumbers(parsed)) {
+        expect(value).toBe(Number(value.toFixed(3)));
+      }
+    });
 
-describe('3D point precision', () => {
-  it('should apply Z precision correctly', () => {
-    const originalZ = tg.point3D.coordinates[2];
-    const parsed = parse(tg.point3D, 2, 0) as Point;
+    it('does not modify the input', () => {
+      const input = deepFreeze(structuredClone(geojson));
 
-    if (typeof originalZ !== 'number') {
-      throw new TypeError('Expected the Z coordinate to be a number.');
-    }
-
-    const roundedZ = Number.parseFloat(originalZ.toFixed(0));
-    expect(parsed.coordinates[2]).toBe(roundedZ);
-  });
-});
-
-// ---------- 無効な入力 ----------
-
-describe('Invalid inputs', () => {
-  it.each([
-    ['null', tg.baddyNull],
-    ['undefined', tg.baddyUndefined],
-    ['empty array', tg.empty],
-    ['invalid object', tg.baddyObject],
-  ])('should throw error for %s input', (_label, input) => {
-    expect(() => parse(input as unknown as GeoJSON, 5)).toThrow();
-  });
-
-  it('should allow null geometry in feature (no throw)', () => {
-    expect(() => parse(tg.baddyNoGeom, 5)).not.toThrow();
-  });
-});
-
-// ---------- 不変性チェック ----------
-
-describe('Object immutability', () => {
-  it('should not mutate the original object', () => {
-    const original = structuredClone(tg.point);
-    parse(tg.point, 3);
-    expect(tg.point).toEqual(original);
-  });
-
-  it('should not mutate nested feature geometries', () => {
-    const original = structuredClone(tg.featureCollection);
-    const parsed = parse(tg.featureCollection, 3);
-
-    expect(tg.featureCollection).toEqual(original);
-    expect(parsed).not.toBe(tg.featureCollection);
-  });
-});
-
-// ---------- 精度チェック ----------
-
-describe('Precision constraints', () => {
-  it('precision = 0', () => {
-    expect(() => parse(tg.point, 0)).toThrow();
-  });
-
-  it('extraPrecision = 0', () => {
-    expect(() => parse(tg.point, 1, 0)).not.toThrow();
-  });
-
-  it('precision < 0 should throw', () => {
-    expect(() => parse(tg.point, -1)).toThrow();
-  });
-
-  it('extraPrecision < 0 should throw', () => {
-    expect(() => parse(tg.point, 6, -1)).toThrow();
-  });
-
-  it('both precision < 0 should throw', () => {
-    expect(() => parse(tg.point, -6, -1)).toThrow();
-  });
-
-  it('precision > extraPrecision should pass', () => {
-    expect(() => parse(tg.point, 3, 1)).not.toThrow();
-  });
-
-  it('extraPrecision > precision should throw', () => {
-    expect(() => parse(tg.point, 1, 2)).toThrow();
-  });
-});
-
-/**
- * Test
- *
- * @param feature - Test data
- * @param precision -
- */
-function test(feature: GeoJSON, precision: number): void {
-  const parsed = parse(feature, precision);
-  assertValidGeoJSON(parsed as GeoJSON);
-}
-
-describe('point', () => {
-  it('should return valid GeoJSON with the specified precision', () => {
-    test(tg.point, 3);
-  });
-});
-
-describe('3D points', () => {
-  it('should return valid GeoJSON with the specified Z precision', () => {
-    expect(() => {
-      const parsed = parse(tg.point3D, 0, 0) as Point;
-
-      return (
-        parsed.coordinates[2]?.toString() !==
-        tg.point3D.coordinates[2]?.toFixed(0)
-      );
+      expect(() => parse(input, 3)).not.toThrow();
+      expect(input).toEqual(geojson);
     });
   });
-});
 
-describe('feature point', () => {
-  it('should return valid GeoJSON with the specified precision', () => {
-    test(tg.featurePoint, 3);
+  // Not in `validSamples`: RFC 7946 allows it, but zod-geojson does not.
+  it('keeps a feature without geometry', () => {
+    expect(parse(samples.featureWithoutGeometry, 3)).toEqual(samples.featureWithoutGeometry);
   });
 
-  it('should preserve features with null geometry', () => {
-    const input = {
-      type: 'Feature',
-      properties: {},
-      geometry: null,
-    } as const;
-
-    const parsed = parse(input as unknown as GeoJSON, 3);
-
-    expect(parsed).not.toBe(input);
-    expect(parsed).toEqual(input);
+  it('is the default export', () => {
+    expect(parseDefault).toBe(parse);
   });
-  it('should round point coordinates to given precision', () => {
-    const input: Geometry = {
-      type: 'Point',
-      coordinates: [123.456789, 98.7654321],
-    };
 
-    const result = parse(input, 3);
-    expect(result).toEqual({
-      type: 'Point',
-      coordinates: [123.457, 98.765],
+  it('rounds X and Y to 6 places and Z to 2 places by default', () => {
+    expect(parse(samples.point3D).coordinates).toEqual([18.984375, 57.326521, 123.46]);
+  });
+
+  it('rounds Z with extraPrecision', () => {
+    expect(parse(samples.point3D, 2, 0).coordinates).toEqual([18.98, 57.33, 123]);
+  });
+
+  it('keeps members other than the coordinates', () => {
+    const feature = { ...samples.featurePoint, id: 'a', properties: { name: 'b' } };
+
+    expect(parse(feature, 1, 1)).toEqual({
+      ...feature,
+      geometry: { type: 'Point', coordinates: [19, 57.3] }
     });
   });
-});
 
-describe('feature line string', () => {
-  it('should return valid GeoJSON with the specified precision', () => {
-    test(tg.featureLineString, 3);
+  it('rounds geometries inside nested collections', () => {
+    const point: Point = { type: 'Point', coordinates: [1.26, 2.34] };
+
+    expect(
+      parse(
+        {
+          type: 'GeometryCollection',
+          geometries: [{ type: 'GeometryCollection', geometries: [point] }]
+        },
+        1,
+        1
+      )
+    ).toEqual({
+      type: 'GeometryCollection',
+      geometries: [
+        {
+          type: 'GeometryCollection',
+          geometries: [{ type: 'Point', coordinates: [1.3, 2.3] }]
+        }
+      ]
+    });
   });
 
-  it('should remove duplicate points if configured', () => {
-    const input: Geometry = {
+  describe('removeDuplicates', () => {
+    const line: LineString = {
       type: 'LineString',
       coordinates: [
-        [1.1111111, 2.2222222],
-        [1.1111111, 2.2222222],
-        [3.3333333, 4.4444444],
-      ],
+        [1.111, 2.222],
+        [1.112, 2.221],
+        [3.333, 4.444],
+        [1.111, 2.222]
+      ]
     };
 
-    const result = parse(input, 2, 2, { removeDuplicates: true });
-    expect(result).toEqual({
-      type: 'LineString',
-      coordinates: [
+    it('removes only consecutive duplicates by default', () => {
+      expect(parse(line, 2).coordinates).toEqual([
         [1.11, 2.22],
         [3.33, 4.44],
-      ],
+        [1.11, 2.22]
+      ]);
+    });
+
+    it('keeps duplicates when disabled', () => {
+      expect(parse(line, 2, 2, { removeDuplicates: false }).coordinates).toHaveLength(4);
+    });
+
+    it('keeps positions that differ only in Z', () => {
+      const coordinates = [
+        [1, 2, 3],
+        [1, 2, 4],
+        [1, 2]
+      ];
+
+      expect(parse({ type: 'LineString', coordinates }).coordinates).toEqual(coordinates);
     });
   });
-});
 
-describe('line string', () => {
-  it('should return valid GeoJSON with the specified precision', () => {
-    test(tg.lineString, 3);
-  });
-});
-
-describe('multi point', () => {
-  it('should return valid GeoJSON with the specified precision', () => {
-    test(tg.multiPoint, 3);
-  });
-});
-
-describe('polygon', () => {
-  it('should return valid GeoJSON with the specified precision', () => {
-    test(tg.polygon, 3);
-  });
-});
-
-describe('holy polygon', () => {
-  it('should return valid GeoJSON with the specified precision', () => {
-    test(tg.holyPolygon, 3);
-  });
-});
-
-describe('multi polygon', () => {
-  it('should return valid GeoJSON with the specified precision', () => {
-    test(tg.multiPoly, 3);
+  it.each([
+    ['ignorePoint', samples.point],
+    ['ignorePoint', samples.multiPoint],
+    ['ignoreLineString', samples.lineString],
+    ['ignoreLineString', samples.multiLineString],
+    ['ignorePolygon', samples.polygon],
+    ['ignorePolygon', samples.multiPoly]
+  ] as const)('%s leaves the geometry unchanged', (option, geometry) => {
+    expect(parse(geometry, 0, 0, { [option]: true })).toEqual(geometry);
   });
 
-  it('should handle nested polygon structures correctly', () => {
-    const input: Geometry = {
-      type: 'Polygon',
-      coordinates: [
-        [
-          [10.123456789, 20.123456789],
-          [30.123456789, 40.123456789],
-          [10.123456789, 20.123456789],
-        ],
-      ],
-    };
+  it.each([
+    // eslint-disable-next-line unicorn/no-null -- tests an invalid input.
+    ['null', null],
+    ['undefined', undefined],
+    ['an empty array', []],
+    ['an object without a type', { aKey: 'aValue' }],
+    ['an unknown type', { type: 'Circle', coordinates: [0, 0] }],
+    [
+      'an unknown geometry type',
+      { type: 'Feature', properties: {}, geometry: { type: 'Circle', coordinates: [0, 0] } }
+    ]
+  ])('throws a TypeError for %s', (_name, input) => {
+    expect(() => parse(input as unknown as GeoJsonValue, 5)).toThrow(TypeError);
+  });
 
-    const result = parse(input, 2);
-    expect(result).toEqual({
-      type: 'Polygon',
-      coordinates: [
-        [
-          [10.12, 20.12],
-          [30.12, 40.12],
-          [10.12, 20.12],
-        ],
-      ],
-    });
+  it.each([
+    [1, 0],
+    [3, 1],
+    [2, 2],
+    [0, 0]
+  ])('accepts precision %d and extraPrecision %d', (precision, extraPrecision) => {
+    expect(() => parse(samples.point, precision, extraPrecision)).not.toThrow();
+  });
+
+  it.each([
+    [-1, undefined],
+    [6, -1],
+    [-6, -1],
+    [NaN, 0],
+    [6, NaN],
+    [1, 2],
+    // The default extraPrecision is 2.
+    [0, undefined]
+  ])('throws a RangeError for precision %s and extraPrecision %s', (precision, extraPrecision) => {
+    expect(() => parse(samples.point, precision, extraPrecision)).toThrow(RangeError);
   });
 });
 
-describe('multi lineString', () => {
-  it('should return valid GeoJSON with the specified precision', () => {
-    test(tg.multiLineString, 3);
+describe('omit', () => {
+  it('rounds coordinates to integers', () => {
+    expect(omit(samples.point)).toEqual({ type: 'Point', coordinates: [19, 57] });
   });
 });
 
-describe('feature collection', () => {
-  it('should return valid GeoJSON with the specified precision', () => {
-    test(tg.featureCollection, 3);
-  });
-});
-
-describe('geometry collection', () => {
-  it('should return valid GeoJSON with the specified precision', () => {
-    test(tg.geometryCollection, 3);
-  });
-});
-
-describe('Invalied object check', () => {
-  it('null value incorrectly returned', () => {
-    expect(() => parse(tg.baddyNull as unknown as GeoJSON, 4)).toThrow();
-  });
-  it('Undefined value incorrectly returned', () => {
-    expect(() => parse(tg.baddyUndefined as unknown as GeoJSON, 5)).toThrow();
-  });
-  it('Empty array incorrectly returned', () => {
-    expect(() => parse(tg.empty as unknown as GeoJSON, 5)).toThrow();
-  });
-  it('Bad object incorrectly returned', () => {
-    expect(() => parse(tg.baddyObject as unknown as GeoJSON, 5)).toThrow();
-  });
-  it('Null feature geometry incorrectly returned', () => {
-    expect(() => parse(tg.baddyNoGeom, 5));
-  });
-});
-
-describe('mutate', () => {
-  it('should not mutate the original object', () => {
-    const original = { ...{}, ...tg.point };
-    parse(tg.point, 3);
-    assert.deepEqual(original, tg.point);
-  });
-});
-
-describe('Precision value check.', () => {
-  it('precision zero value', () => {
-    expect(() => parse(tg.point, 0));
-  });
-  it('extraPrecision zero value', () => {
-    expect(() => parse(tg.point, 0, 0));
-  });
-  it('precision negative value must be error.', () => {
-    expect(() => parse(tg.point, -1)).toThrow();
-  });
-  it('extra precision negative value must be error', () => {
-    expect(() => parse(tg.point, 6, -1)).toThrow();
-  });
-  it('both precision negative value must be error', () => {
-    expect(() => parse(tg.point, -6, -1)).toThrow();
-  });
-  it('precision greater than extrasPrecision', () => {
-    expect(() => parse(tg.point, 1, 0));
-  });
-  it('precision lower than extrasPrecision must be error', () => {
-    expect(() => parse(tg.point, 1, 2)).toThrow();
-  });
-});
-
-describe('Omit precision check.', () => {
-  it('Point', () => {
-    const parsed = omit(tg.point);
-    assert.deepEqual(parsed, {
-      type: 'Point',
-      coordinates: [19, 57],
-    });
+describe('Meta', () => {
+  it('has the version and the build date', () => {
+    expect(Meta.version).toMatch(/^\d+\.\d+\.\d+/);
+    expect(Number.isNaN(Date.parse(Meta.date))).toBe(false);
   });
 });
