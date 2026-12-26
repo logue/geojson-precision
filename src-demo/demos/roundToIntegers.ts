@@ -1,19 +1,17 @@
-import type { Polygon } from 'geojson';
+import type { LineString } from 'geojson';
 
 import { omit } from 'geojson-precision-ts';
 
-/** An area on an image, in pixels. */
-export const area: Polygon = {
-  type: 'Polygon',
+/** Tokyo, Nagoya, Osaka, Hiroshima, and Fukuoka. */
+export const route: LineString = {
+  type: 'LineString',
   coordinates: [
-    [
-      [2.35, 1.62],
-      [17.81, 3.27],
-      [14.46, 11.74],
-      [5.58, 9.41],
-      [2.35, 1.62]
-    ]
+    [139.7671, 35.6812],
+    [136.8815, 35.1709],
+    [135.4959, 34.7025],
+    [132.4757, 34.3977],
+    [130.4207, 33.5902]
   ]
 };
 
-export const roundedArea = omit(area);
+export const roundedRoute = omit(route);

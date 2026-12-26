@@ -9,7 +9,7 @@ import {
   type ValueElement
 } from './helpers/dom';
 import { parse, stringify } from './helpers/geojson';
-import { renderPreview } from './helpers/preview';
+import { createPreviewMap } from './helpers/map';
 import { sample } from './helpers/sample';
 
 import type { GeoJSON } from 'geojson';
@@ -28,13 +28,16 @@ export function setupPrecisionPanel(): void {
   const ignorePolygon = query<ToggleElement>('#precision-ignore-polygon');
   const input = query<ValueElement>('#precision-input');
   const output = query<ValueElement>('#precision-output');
-  const preview = query<SVGSVGElement>('#precision-preview');
+  const map = createPreviewMap(query('#precision-map'));
   const errorMessage = query<NotificationElement>('#precision-error');
   const fileInput = query<HTMLInputElement>('#precision-file');
   const copyButton = query<DisableableElement>('#precision-copy');
   const downloadButton = query<DisableableElement>('#precision-download');
   const status = query('#precision-status');
   const size = query('#precision-size');
+
+  /** Input shown on the map. The view follows the data only when the input changes. */
+  let shownInput: string | undefined;
 
   const update = (): void => {
     status.textContent = '';
@@ -46,12 +49,14 @@ export function setupPrecisionPanel(): void {
         ignoreLineString: ignoreLineString.toggled,
         ignorePolygon: ignorePolygon.toggled
       });
-      renderPreview(preview, source, result);
+      map.render(source, result, input.value !== shownInput);
+      shownInput = input.value;
       output.value = stringify(result);
       size.textContent = `Without whitespace: ${byteLength(source)} → ${byteLength(result)} bytes`;
       setError(errorMessage);
     } catch (error) {
-      preview.replaceChildren();
+      map.clear();
+      shownInput = undefined;
       output.value = '';
       size.textContent = '';
       setError(errorMessage, error);
@@ -98,7 +103,8 @@ export function setupPrecisionPanel(): void {
   for (const toggle of [removeDuplicates, ignorePoint, ignoreLineString, ignorePolygon]) {
     toggle.addEventListener('cds-toggle-changed', update);
   }
-  input.addEventListener('input', update);
+  // Dispatched by `<code-mirror>` when the document changes.
+  input.addEventListener('update:model-value', update);
   fileInput.addEventListener('change', () => void openFile());
   copyButton.addEventListener('click', () => void copy());
   downloadButton.addEventListener('click', download);

@@ -16,6 +16,16 @@
     "type": "git",
     "url": "git+https://github.com/logue/geojson-precision.git"
   },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/logue"
+    },
+    {
+      "type": "ko-fi",
+      "url": "https://ko-fi.com/logue"
+    }
+  ],
   "license": "MIT",
   "author": {
     "name": "Logue",
@@ -94,9 +104,13 @@
     "commander": "^15.1.0"
   },
   "devDependencies": {
+    "@c60/codemirror-theme": "^0.2.0",
     "@c60/rspress": "^0.3.0",
     "@carbon/styles": "^1.122.0",
     "@carbon/web-components": "^2.70.0",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
     "@rsbuild/plugin-sass": "^2.1.1",
     "@rsbuild/plugin-type-check": "^2.0.0",
     "@rsdoctor/agent-cli": "^0.1.2",
@@ -107,10 +121,13 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "codemirror": "^6.0.2",
     "cross-env": "^10.1.0",
     "eslint-config-prettier": "^10.2.0",
     "happy-dom": "^21.0.4",
     "npm-run-all2": "^9.1.0",
+    "ol": "^10.11.0",
+    "ol-mapbox-style": "^13.12.0",
     "prettier-plugin-yaml": "^1.4.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -118,6 +135,8 @@
     "rstack": "^0.10.3",
     "taze": "^21.4.0",
     "typescript": "^7.1.2",
+    "vue": "^3.5.48",
+    "vue-codemirror6": "^1.9.1",
     "zod": "^4.6.7",
     "zod-geojson": "^1.7.1"
   },

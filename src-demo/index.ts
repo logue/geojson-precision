@@ -6,18 +6,20 @@ import '@carbon/web-components/es/components/link/index.js';
 import '@carbon/web-components/es/components/notification/index.js';
 import '@carbon/web-components/es/components/number-input/index.js';
 import '@carbon/web-components/es/components/tabs/index.js';
-import '@carbon/web-components/es/components/textarea/index.js';
 import '@carbon/web-components/es/components/toggle/index.js';
 import '@carbon/web-components/es/components/ui-shell/index.js';
 
 import precisionSource from './demos/roundPrecision.ts?raw';
 import integerSource from './demos/roundToIntegers.ts?raw';
 import { query, type ToggleElement, type ValueElement } from './helpers/dom';
+import { setEditorTheme, setupEditors } from './helpers/editor';
 import { setupEmbed } from './helpers/embed';
 import { setupIntegerPanel } from './integerPanel';
 import { setupPrecisionPanel } from './precisionPanel';
 
 import './styles.scss';
+
+setupEditors();
 
 // Theme
 const themeToggle = query<ToggleElement>('#theme-toggle');
@@ -25,6 +27,7 @@ const themeToggle = query<ToggleElement>('#theme-toggle');
 const setDark = (dark: boolean): void => {
   document.documentElement.dataset.carbonTheme = dark ? 'g100' : 'white';
   themeToggle.toggled = dark;
+  setEditorTheme(dark);
 };
 
 themeToggle.addEventListener('cds-toggle-changed', event => {

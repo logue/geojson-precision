@@ -41,5 +41,6 @@
   },
   "[yaml]": {
     "editor.defaultFormatter": "rstack.rstack"
-  }
+  },
+  "js/ts.tsdk.path": "node_modules/typescript"
 }

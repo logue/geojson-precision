@@ -47,7 +47,8 @@
         <h2>Precision</h2>
         <p>
           <code>parse</code> rounds every position. Edit the values or the GeoJSON, or open a file.
-          The data is processed in your browser and is not uploaded.
+          The data is processed in your browser and is not uploaded. The map tiles for its area are
+          loaded from OpenFreeMap.
         </p>
         <div class="demo-columns">
           <div class="demo-fields">
@@ -99,11 +100,13 @@
             ></cds-toggle>
           </div>
           <figure class="preview">
-            <svg
-              id="precision-preview"
-              role="img"
-              aria-label="Data before and after rounding"
-            ></svg>
+            <div
+              id="precision-map"
+              class="preview-map"
+              role="application"
+              aria-label="Map of the data before and after rounding"
+              tabindex="0"
+            ></div>
             <figcaption>
               <span class="legend-before">Before</span>
               <span class="legend-after">After</span>
@@ -120,12 +123,7 @@
         <div class="demo-columns demo-columns--even">
           <div>
             <h3>Input</h3>
-            <cds-textarea
-              id="precision-input"
-              label="Input GeoJSON"
-              hide-label
-              rows="18"
-            ></cds-textarea>
+            <code-mirror id="precision-input" aria-label="Input GeoJSON" basic></code-mirror>
             <div class="demo-actions">
               <cds-button id="precision-open" kind="tertiary" size="sm">Open file</cds-button>
               <cds-button id="precision-reset" kind="ghost" size="sm">Reset to sample</cds-button>
@@ -140,13 +138,12 @@
           </div>
           <div>
             <h3>Result</h3>
-            <cds-textarea
+            <code-mirror
               id="precision-output"
-              label="Rounded GeoJSON"
-              hide-label
-              rows="18"
+              aria-label="Rounded GeoJSON"
+              basic
               readonly
-            ></cds-textarea>
+            ></code-mirror>
             <div class="demo-actions">
               <cds-button id="precision-download" kind="tertiary" size="sm">Download</cds-button>
               <cds-button id="precision-copy" kind="ghost" size="sm">Copy</cds-button>
@@ -168,11 +165,18 @@
       >
         <h2>Integers</h2>
         <p>
-          <code>omit</code> rounds every value to an integer. It suits data whose unit is already
-          small, such as pixel coordinates on an image.
+          <code>omit</code> rounds every value to an integer. In longitude and latitude, this moves
+          a position by up to about 55 km on each axis, so it is mainly for data in small units,
+          such as pixel coordinates.
         </p>
         <figure class="preview">
-          <svg id="integer-preview" role="img" aria-label="Data before and after rounding"></svg>
+          <div
+            id="integer-map"
+            class="preview-map"
+            role="application"
+            aria-label="Map of the data before and after rounding"
+            tabindex="0"
+          ></div>
           <figcaption>
             <span class="legend-before">Before</span>
             <span class="legend-after">After</span>
@@ -181,23 +185,21 @@
         <div class="demo-columns demo-columns--even">
           <div>
             <h3>Before</h3>
-            <cds-textarea
+            <code-mirror
               id="integer-input"
-              label="GeoJSON before rounding"
-              hide-label
-              rows="14"
+              aria-label="GeoJSON before rounding"
+              basic
               readonly
-            ></cds-textarea>
+            ></code-mirror>
           </div>
           <div>
             <h3>After</h3>
-            <cds-textarea
+            <code-mirror
               id="integer-output"
-              label="GeoJSON after rounding"
-              hide-label
-              rows="14"
+              aria-label="GeoJSON after rounding"
+              basic
               readonly
-            ></cds-textarea>
+            ></code-mirror>
           </div>
         </div>
         <h3>Source</h3>
