@@ -181,9 +181,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  katex: '>=0.19.0'
-
 importers:
 
   .:
