@@ -1,12 +1,12 @@
-/** Options for {@link parse} */
+/** Options for `parse()` */
 export type GeojsonPrecisionOption = {
-  /** Ignore Point */
+  /** Leave Point and MultiPoint unchanged */
   ignorePoint: boolean;
-  /** Ignore LineString */
+  /** Leave LineString and MultiLineString unchanged */
   ignoreLineString: boolean;
-  /** Ignore Polygon */
+  /** Leave Polygon and MultiPolygon unchanged */
   ignorePolygon: boolean;
-  /** Remove consecutive duplicate points */
+  /** Remove consecutive duplicate positions after rounding */
   removeDuplicates: boolean;
 };
 
@@ -15,5 +15,5 @@ export const GeojsonPrecisionOption: GeojsonPrecisionOption = {
   ignorePoint: false,
   ignoreLineString: false,
   ignorePolygon: false,
-  removeDuplicates: true,
+  removeDuplicates: true
 };

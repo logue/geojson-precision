@@ -1,0 +1,215 @@
+/*
+  Global styles for the demo (Playground): IBM Plex, Carbon reset/type styles,
+  and Carbon theme tokens (white / g100, switched via `data-carbon-theme`).
+*/
+// Only what the demo needs. Component styles ship inside the Carbon Web Components themselves.
+@use '@carbon/styles' with (
+  $use-per-family-plex: true,
+  $use-akamai-cdn: true
+);
+@use '@carbon/styles/scss/reset';
+@use '@carbon/styles/scss/theme' as carbon-theme;
+@use '@carbon/styles/scss/themes' as carbon-themes;
+@use '@carbon/styles/scss/type';
+
+:root {
+  color-scheme: light;
+  @include carbon-theme.theme(carbon-themes.$white);
+}
+
+:root[data-carbon-theme='g100'] {
+  color-scheme: dark;
+  @include carbon-theme.theme(carbon-themes.$g100);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: carbon-theme.$background;
+  color: carbon-theme.$text-primary;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.header-actions {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding-inline: 1rem;
+}
+
+.app-main {
+  flex: 1;
+  // `cds-header` is fixed-positioned (48px high).
+  padding-block: 3rem 1rem;
+}
+
+.app-footer {
+  padding: 1rem;
+  border-top: 1px solid carbon-theme.$border-subtle-01;
+  background: carbon-theme.$layer-01;
+  color: carbon-theme.$text-secondary;
+
+  p {
+    @include type.type-style('label-01');
+  }
+
+  a {
+    color: carbon-theme.$link-primary;
+  }
+}
+
+// Embedded in the documentation site (iframe): no header/footer, size to content.
+:root[data-embedded] {
+  overflow: hidden;
+
+  body {
+    min-height: 0;
+  }
+
+  cds-header,
+  .app-footer {
+    display: none;
+  }
+
+  .app-main {
+    padding-block-start: 0;
+  }
+}
+
+.demo-tabs {
+  padding-inline: 1rem;
+}
+
+.demo-panel {
+  max-width: 82rem;
+  padding: 1.5rem 1rem;
+
+  h2 {
+    @include type.type-style('heading-04');
+    margin-block-end: 1rem;
+  }
+
+  h3 {
+    @include type.type-style('heading-02');
+    margin-block: 1.5rem 0.5rem;
+  }
+
+  p {
+    @include type.type-style('body-01');
+    max-width: 46rem;
+  }
+
+  code {
+    @include type.type-style('code-02');
+    padding: 1px 4px;
+    background: carbon-theme.$layer-01;
+  }
+}
+
+.demo-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-block-start: 1.5rem;
+
+  @media (min-width: 42rem) {
+    grid-template-columns: 20rem minmax(0, 1fr);
+  }
+}
+
+.demo-columns--even {
+  row-gap: 0;
+  margin-block-start: 0;
+
+  @media (min-width: 42rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.demo-fields {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.25rem;
+}
+
+.demo-panel > .preview,
+#precision-size {
+  margin-block-start: 1.5rem;
+}
+
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+}
+
+cds-inline-notification {
+  margin-block-start: 1rem;
+
+  &:not([open]) {
+    display: none;
+  }
+}
+
+code-mirror {
+  display: block;
+  border-block-end: 1px solid carbon-theme.$border-strong-01;
+}
+
+// The base map is light in both themes, so the colors are fixed. Keep in sync with `helpers/map.ts`.
+.preview {
+  position: relative;
+  align-self: start;
+  margin: 0;
+
+  figcaption {
+    @include type.type-style('label-01');
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    display: flex;
+    gap: 1rem;
+    padding: 0.25rem 0.5rem;
+    background: rgb(255 255 255 / 85%);
+    color: #161616;
+    pointer-events: none;
+  }
+}
+
+.preview-map {
+  height: 24rem;
+  border: 1px solid carbon-theme.$border-subtle-01;
+  background: #f2f3f0;
+  color: #161616;
+  color-scheme: light;
+
+  &:focus-visible {
+    outline: 2px solid carbon-theme.$focus;
+    outline-offset: -2px;
+  }
+}
+
+.legend-before::before,
+.legend-after::before {
+  display: inline-block;
+  width: 1.5rem;
+  margin-inline-end: 0.5rem;
+  border-block-start: 2px solid #0f62fe;
+  content: '';
+  vertical-align: middle;
+}
+
+// Dashes tell the two states apart without relying on color.
+.legend-before::before {
+  border-block-start: 2px dashed #525252;
+}

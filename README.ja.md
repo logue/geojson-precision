@@ -12,30 +12,32 @@ GeoJSON の過剰な小数精度を削減するライブラリです。座標が
 pnpm add geojson-precision-ts
 ```
 
+入力オブジェクトは変更しません。詳しくは[ドキュメント](https://logue.dev/geojson-precision/ja/)を参照してください。
+
 ## 使い方
 
 ```js
-parse(geojson, precision, extrasPrecision, options);
+parse(geojson, precision, extraPrecision, options);
 omit(geojson);
 ```
 
-| パラメータ      | 型               | デフォルト | 説明                                                                                                                                                                                                                                                                                                      |
-| --------------- | ---------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| geojson         | GeoJSON          | undefined  | `Point` / `LineString` / `Polygon` / `MultiPoint` / `MultiPolygon` / `MultiLineString` / `GeometryCollection` / `Feature` / `FeatureCollection` を受け取ります。入力が妥当か不安な場合は [Ajv](https://ajv.js.org/) + [geojson-schema](https://www.npmjs.com/package/geojson-schema) で検証してください。 |
-| precision       | number           | 6          | 座標の小数精度。正の整数。入力より高い精度を指定しても、入力以上にはなりません。                                                                                                                                                                                                                          |
-| extrasPrecision | number           | 2          | 3D 座標の高度など、追加軸に適用する小数精度。正の整数。                                                                                                                                                                                                                                                   |
-| options         | OptionsInterface | -          | 振る舞いを制御するオプション。                                                                                                                                                                                                                                                                            |
+| パラメータ     | 型                     | デフォルト | 説明                                                                                                                                                                                                                                                                                                      |
+| -------------- | ---------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| geojson        | GeoJSON                | undefined  | `Point` / `LineString` / `Polygon` / `MultiPoint` / `MultiPolygon` / `MultiLineString` / `GeometryCollection` / `Feature` / `FeatureCollection` を受け取ります。入力が妥当か不安な場合は [Ajv](https://ajv.js.org/) + [geojson-schema](https://www.npmjs.com/package/geojson-schema) で検証してください。 |
+| precision      | number                 | 6          | 座標の小数精度。正の整数。入力より高い精度を指定しても、入力以上にはなりません。                                                                                                                                                                                                                          |
+| extraPrecision | number                 | 2          | 3D 座標の高度など、追加軸に適用する小数精度。`precision` 以下にする必要があるため、`precision` を 2 未満にするときは `parse(geojson, 1, 1)` のように両方を指定します。                                                                                                                                    |
+| options        | GeojsonPrecisionOption | -          | 振る舞いを制御するオプション。                                                                                                                                                                                                                                                                            |
 
 ### options
 
-| オプション       | 型      | デフォルト | 説明                          |
-| ---------------- | ------- | ---------- | ----------------------------- |
-| ignorePoint      | boolean | false      | Point を処理対象から除外      |
-| ignoreLineString | boolean | false      | LineString を処理対象から除外 |
-| ignorePolygon    | boolean | false      | Polygon を処理対象から除外    |
-| removeDuplicates | boolean | true       | 同じ座標点を削除              |
+| オプション       | 型      | デフォルト | 説明                                     |
+| ---------------- | ------- | ---------- | ---------------------------------------- |
+| ignorePoint      | boolean | false      | Point を処理対象から除外                 |
+| ignoreLineString | boolean | false      | LineString を処理対象から除外            |
+| ignorePolygon    | boolean | false      | Polygon を処理対象から除外               |
+| removeDuplicates | boolean | true       | 丸めた後に同じになった連続する座標を削除 |
 
-`omit()` は `parse(t, 0, 0, { removeDuplicates: true })` のエイリアスで、GeoJSON の小数部を取り除きます。
+`omit()` は `parse(t, 0, 0, { removeDuplicates: true })` のエイリアスで、座標を整数に丸めます。
 
 ## 精度の目安
 
@@ -61,14 +63,14 @@ omit(geojson);
 ### parse()
 
 ```js
-import { parse } from "geojson-precision-ts";
+import { parse } from 'geojson-precision-ts';
 
 const trimmed = parse(
   {
-    type: "Point",
-    coordinates: [18.984375, 57.32652122521709],
+    type: 'Point',
+    coordinates: [18.984375, 57.32652122521709]
   },
-  3,
+  3
 );
 ```
 
@@ -77,18 +79,18 @@ const trimmed = parse(
 ```json
 {
   "type": "Point",
-  "coordinates": [18.984, 57.326]
+  "coordinates": [18.984, 57.327]
 }
 ```
 
 ### omit()
 
 ```js
-import { omit } from "geojson-precision-ts";
+import { omit } from 'geojson-precision-ts';
 
 const omitted = omit({
-  type: "Point",
-  coordinates: [18.984375, 57.32652122521709],
+  type: 'Point',
+  coordinates: [18.984375, 57.32652122521709]
 });
 ```
 
@@ -97,7 +99,7 @@ const omitted = omit({
 ```json
 {
   "type": "Point",
-  "coordinates": [18, 57]
+  "coordinates": [19, 57]
 }
 ```
 

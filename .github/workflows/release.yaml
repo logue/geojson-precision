@@ -68,11 +68,12 @@ jobs:
       - name: Install dependencies 🧩
         run: pnpm install --frozen-lockfile --ignore-scripts
 
-      - name: Test 🧪
-        run: pnpm run test
-
+      # The CLI tests run the built files, so build first.
       - name: Build 🔧
         run: pnpm run build
+
+      - name: Test 🧪
+        run: pnpm run test
 
       - name: Pack (dry run) 📦
         if: inputs.dry-run

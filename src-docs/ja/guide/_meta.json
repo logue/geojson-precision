@@ -1,0 +1,7 @@
+[
+  { "type": "section-header", "label": "入門" },
+  "introduction",
+  "getting-started",
+  { "type": "section-header", "label": "ガイド" },
+  "choosing-precision"
+]

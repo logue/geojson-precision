@@ -20,30 +20,32 @@ This fork is rewritten in typescript.
 pnpm add geojson-precision-ts
 ```
 
+The input object is not modified. See the [documentation](https://logue.dev/geojson-precision/) for details.
+
 ## Usage
 
 ```js
-parse(*geojson*, *precision*, *extrasPrecision*, *options*);
-omit(*geojson*);
+parse(geojson, precision, extraPrecision, options);
+omit(geojson);
 ```
 
-| Parameter       | Type                   | Default   | Description                                                                                                                                                                                                                                                                                                                                                                                              |
-| --------------- | ---------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| geojson         | GeoJSON                | undefined | `geojson` is a valid GeoJSON object, and can be of type `Point`, `LineString`, `Polygon`, `MultiPoint`, `MultiPolygon`, `MultiLineString`, `GeometryCollection`, `Feature`, or `FeatureCollection`. If you are unsure whether or not your GeoJSON object is valid, you can validate it using [Ajv](https://ajv.js.org/) with the [geojson-schema](https://www.npmjs.com/package/geojson-schema) package. |
-| precision       | number                 | 6         | `precision` is a positive integer. If your specified `precision` value is greater than the precision of the input geometry, the output precision will be the same as the input. For example, if your input coordinates are `[10.0, 20.0]`, and you specify a `precision` of `5`, the output will be the same as the input.                                                                               |
-| extrasPrecision | number                 | 2         | `extrasPrecision` is a positive integer. If your specified `extrasPrecision` value is greater than the precision of the input geometry, the output precision will be the same as the input. For example, if your input coordinates are `[10.0, 20.0]`, and you specify a `precision` of `5`, the output will be the same as the input.                                                                   |
-| options         | GeojsonPrecisionOption |
+| Parameter      | Type                   | Default   | Description                                                                                                                                                                                                                                                                                                                                                                                              |
+| -------------- | ---------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| geojson        | GeoJSON                | undefined | `geojson` is a valid GeoJSON object, and can be of type `Point`, `LineString`, `Polygon`, `MultiPoint`, `MultiPolygon`, `MultiLineString`, `GeometryCollection`, `Feature`, or `FeatureCollection`. If you are unsure whether or not your GeoJSON object is valid, you can validate it using [Ajv](https://ajv.js.org/) with the [geojson-schema](https://www.npmjs.com/package/geojson-schema) package. |
+| precision      | number                 | 6         | `precision` is a positive integer. If your specified `precision` value is greater than the precision of the input geometry, the output precision will be the same as the input. For example, if your input coordinates are `[10.0, 20.0]`, and you specify a `precision` of `5`, the output will be the same as the input.                                                                               |
+| extraPrecision | number                 | 2         | The same as `precision`, for Z and later values. It must not be greater than `precision`, so specify both when `precision` is less than 2: `parse(geojson, 1, 1)`.                                                                                                                                                                                                                                       |
+| options        | GeojsonPrecisionOption | {}        | See below.                                                                                                                                                                                                                                                                                                                                                                                               |
 
-`options` are bellows:
+`options` are as follows:
 
-| Option           | Type    | Default | Description                            |
-| ---------------- | ------- | ------- | -------------------------------------- |
-| ignorePoint      | boolean | false   | Skip Point                             |
-| ignoreLineString | boolean | false   | Skip LineString                        |
-| ignorePolygon    | boolean | false   | Skip Polygon                           |
-| removeDuplicates | boolean | true    | Delete points at the same coordinates. |
+| Option           | Type    | Default | Description                                                 |
+| ---------------- | ------- | ------- | ----------------------------------------------------------- |
+| ignorePoint      | boolean | false   | Skip Point                                                  |
+| ignoreLineString | boolean | false   | Skip LineString                                             |
+| ignorePolygon    | boolean | false   | Skip Polygon                                                |
+| removeDuplicates | boolean | true    | Remove consecutive positions that are equal after rounding. |
 
-`omit()` is an alias for `parse(t, 0, 0, { removeDuplicates: true })`, a function that removes all decimal coordinates from GeoJSON.
+`omit()` is an alias for `parse(t, 0, 0, { removeDuplicates: true })`, a function that rounds all coordinates to integers.
 
 ### How do you choose tolerance?
 
@@ -70,14 +72,14 @@ places   degrees          distance
 #### `parse()` function
 
 ```js
-import { parse } from "geojson-precision-ts";
+import { parse } from 'geojson-precision-ts';
 
 const trimmed = parse(
   {
-    type: "Point",
-    coordinates: [18.984375, 57.32652122521709],
+    type: 'Point',
+    coordinates: [18.984375, 57.32652122521709]
   },
-  3,
+  3
 );
 ```
 
@@ -86,7 +88,7 @@ const trimmed = parse(
 ```json
 {
   "type": "Point",
-  "coordinates": [18.984, 57.326]
+  "coordinates": [18.984, 57.327]
 }
 ```
 
@@ -95,20 +97,20 @@ const trimmed = parse(
 This is useful when you want to pin a static image by specifying pixels.
 
 ```js
-import { parse } from "geojson-precision-ts";
+import { omit } from 'geojson-precision-ts';
 
 const omitted = omit({
-  type: "Point",
-  coordinates: [18.984375, 57.32652122521709],
+  type: 'Point',
+  coordinates: [18.984375, 57.32652122521709]
 });
 ```
 
-`omiited` will now look like this:
+`omitted` will now look like this:
 
 ```json
 {
   "type": "Point",
-  "coordinates": [18, 57]
+  "coordinates": [19, 57]
 }
 ```
 
